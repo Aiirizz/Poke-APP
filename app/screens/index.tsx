@@ -26,7 +26,6 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 16,
     color: "#666",
-    marginTop: 8,
   },
   loadingContainer: {
     flex: 1,

@@ -11,7 +11,7 @@ export default function RootLayout() {
         }}
       />
       <Stack.Screen
-        name="screens/details"
+        name="pages/details"
         options={{
           title: "Pokémon Details",
           headerBackButtonDisplayMode: "minimal",
