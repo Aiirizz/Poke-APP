@@ -4,14 +4,14 @@ export default function RootLayout() {
   return (
     <Stack>
       <Stack.Screen
-        name="index"
+        name="screens/index"
         options={{
           title: "Pokemon",
           headerShown: false,
         }}
       />
       <Stack.Screen
-        name="details"
+        name="screens/details"
         options={{
           title: "Pokémon Details",
           headerBackButtonDisplayMode: "minimal",

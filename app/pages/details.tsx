@@ -1,6 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-
 import {
     Image,
     Pressable,
@@ -9,27 +8,8 @@ import {
     Text,
     View,
 } from "react-native";
-
-const colorsbyType: { [key: string]: string } = {
-  normal: "#A8A77A",
-  fire: "#EE8130",
-  water: "#6390F0",
-  electric: "#F7D02C",
-  grass: "#7AC74C",
-  ice: "#96D9D6",
-  fighting: "#C22E28",
-  poison: "#A33EA1",
-  ground: "#E2BF65",
-  flying: "#A98FF3",
-  psychic: "#F95587",
-  bug: "#A6B91A",
-  rock: "#B6A136",
-  ghost: "#735797",
-  dragon: "#6F35FC",
-  dark: "#705746",
-  steel: "#B7B7CE",
-  fairy: "#D685AD",
-};
+import { colorsbyType } from "../constants/typeColors";
+import { fetchPokemonDetails } from "../services/pokemonAPI";
 
 const styles = StyleSheet.create({
   name: {
@@ -121,60 +101,29 @@ export default function Details() {
   );
 
   useEffect(() => {
-    console.log(params.name);
-  }, [params.name]);
+    const loadDetails = async () => {
+      try {
+        const response = await fetch(
+          `https://pokeapi.co/api/v2/pokemon/${params.name}`,
+        );
+        const data = await response.json();
+        setImage(data.sprites.front_default);
+        setType(data.types.map((typeData: any) => typeData.type.name));
+        setPokeId(data.id);
 
-  async function fetchPokemonDetails() {
-    try {
-      const response = await fetch(
-        `https://pokeapi.co/api/v2/pokemon/${params.name}`,
-      );
-      const data = await response.json();
-      setImage(data.sprites.front_default);
-      setType(data.types.map((typeData: any) => typeData.type.name));
-      setPokeId(data.id);
-
-      const speciesResponse = await fetch(data.species.url);
-      const speciesData = await speciesResponse.json();
-      const flavorText = speciesData.flavor_text_entries?.find(
-        (entry: any) => entry.language.name === "en",
-      );
-      setDescription(
-        flavorText?.flavor_text.replace(/\n|\f/g, " ") ||
-          "No description available.",
-      );
-
-      const chainResponse = await fetch(speciesData.evolution_chain.url);
-      const chainData = await chainResponse.json();
-      const evolutionNames: string[] = [];
-      let currentChain = chainData.chain;
-      while (currentChain && evolutionNames.length < 3) {
-        evolutionNames.push(currentChain.species.name);
-        currentChain = currentChain.evolves_to?.[0];
+        const details = await fetchPokemonDetails(params.name as string);
+        if (details.description) setDescription(details.description);
+        if (details.evolutionImages)
+          setEvolutionImages(details.evolutionImages);
+        if (details.currentEvolutionIndex !== undefined)
+          setCurrentEvolutionIndex(details.currentEvolutionIndex);
+        if (details.moves) setMoves(details.moves);
+      } catch (error) {
+        console.error("Error loading Pokemon details:", error);
       }
+    };
 
-      const currentPokemonIndex = evolutionNames.indexOf(params.name as string);
-
-      const evolutionImageUrls = await Promise.all(
-        evolutionNames.map(async (name: string) => {
-          const evolutionRes = await fetch(
-            `https://pokeapi.co/api/v2/pokemon/${name}`,
-          );
-          const evolutionData = await evolutionRes.json();
-          return evolutionData.sprites.front_default;
-        }),
-      );
-      setEvolutionImages(evolutionImageUrls);
-      setCurrentEvolutionIndex(currentPokemonIndex);
-      setMoves(data.moves.map((move: any) => move.move.name));
-      console.log(data);
-    } catch (error) {
-      console.error("Error fetching Pokémon details:", error);
-    }
-  }
-
-  useEffect(() => {
-    fetchPokemonDetails();
+    if (params.name) loadDetails();
   }, [params.name]);
 
   return (
