@@ -46,7 +46,7 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon }) => {
 
   return (
     <Link
-      href={{ pathname: "/pages/details", params: { name: pokemon.name } }}
+      href={{ pathname: "/screens/details", params: { name: pokemon.name } }}
       style={[
         styles.card,
         { backgroundColor: colorsbyType[pokemon.types[0].type.name] },
